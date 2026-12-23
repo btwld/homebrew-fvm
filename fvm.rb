@@ -41,42 +41,29 @@ class Fvm < Formula
 
     system dart, "pub", "get"
 
+    package_version = YAML.safe_load_file("pubspec.yaml")["version"]
     if Hardware::CPU.is_64_bit?
-      _install_native_executable(dart)
+      system dart, "compile", "exe", "-Dversion=#{package_version}",
+             "bin/main.dart", "-o", "fvm"
+      bin.install "fvm"
     else
-      _install_script_snapshot(dart)
+      system dart, "compile", "jit-snapshot",
+             "-Dversion=#{package_version}",
+             "-o", "main.dart.app.snapshot",
+             "bin/main.dart"
+      lib.install "main.dart.app.snapshot"
+
+      cp dart, lib
+
+      (bin/"fvm").write <<~SH
+        #!/bin/sh
+        exec "#{lib}/dart" "#{lib}/main.dart.app.snapshot" "$@"
+      SH
     end
     chmod 0555, "#{bin}/fvm"
   end
 
   test do
-    system "false"
-  end
-
-  private
-
-  def _version
-    @_version ||= YAML.safe_load_file("pubspec.yaml")["version"]
-  end
-
-  def _install_native_executable(dart)
-    system dart, "compile", "exe", "-Dversion=#{_version}",
-           "bin/main.dart", "-o", "fvm"
-    bin.install "fvm"
-  end
-
-  def _install_script_snapshot(dart)
-    system dart, "compile", "jit-snapshot",
-           "-Dversion=#{_version}",
-           "-o", "main.dart.app.snapshot",
-           "bin/main.dart"
-    lib.install "main.dart.app.snapshot"
-
-    cp dart, lib
-
-    (bin/"fvm").write <<~SH
-      #!/bin/sh
-      exec "#{lib}/dart" "#{lib}/main.dart.app.snapshot" "$@"
-    SH
+    assert_equal version.to_s, shell_output("#{bin}/fvm --version").strip
   end
 end
