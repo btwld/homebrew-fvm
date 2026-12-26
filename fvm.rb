@@ -3,8 +3,8 @@ require "yaml"
 class Fvm < Formula
   desc "Simple cli to manage Flutter SDK versions per project"
   homepage "https://github.com/btwld/fvm"
-  url "https://github.com/btwld/fvm/archive/refs/tags/4.4.0.tar.gz"
-  sha256 "979d9267fc83abe5417f96707af81c13193db44b4b84596d5ee347e846ebf421"
+  url "https://github.com/btwld/fvm/archive/4.4.1.tar.gz"
+  sha256 "5484b40e0558bffccea096b755c19486a05cf86f093713e329c2b1fb2ca385eb"
   license "MIT"
 
   # Determine architecture and set the Dart SDK resource accordingly
